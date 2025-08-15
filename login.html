@@ -1,0 +1,51 @@
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Banking System</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@100..900&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com?plugins=forms,typography"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/@alpinejs/persist@3.x.x/dist/cdn.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.14.8/dist/cdn.min.js"></script>
+</head>
+
+<body class="font-[Geist] bg-[#0F1712] flex items-center justify-center h-screen text-white">
+  <div x-data="{
+    username: '',
+    password: '',
+    loggedIn: $persist(false),
+    currentUser: $persist(null),
+    users: $persist([]),
+    error: '',
+    login(){  
+      this.error = ''
+      const user = this.users.find( u => u.username === this.username && u.password === this.password )
+      if(Boolean(user)){
+        this.currentUser = user;
+        this.loggedIn = true;
+        window.location.href = './index.html';
+      }      
+    }
+  }" class="p-6 rounded-lg shadow-md w-full max-w-md bg-[#162720] rounded-xl shadow-xl p-8">
+    <h1 class="text-2xl font-bold mb-4 text-center">Login</h1>
+    <div class="mb-4">
+      <input x-model="username" type="text" placeholder="Username"
+        class="w-full rounded-md placeholder-[#9bbfa9] p-2 px-4 bg-zinc-800 text-white focus:outline-none focus:ring-1 focus:ring-[#3C5D49] focus:border-none">
+    </div>
+    <div class="mb-4">
+      <input x-model="password" type="password" placeholder="Password"
+        class="w-full rounded-md placeholder-[#9bbfa9] p-2 px-4 bg-zinc-800 text-white focus:outline-none focus:ring-1 focus:ring-[#3C5D49] focus:border-none">
+    </div>
+    <div x-show="error" class="text-red-500 mb-4" x-text="error"></div>
+    <button @click="login()"
+      class="w-full bg-green-600 hover:bg-green-700 text-white font-semibold px-6 py-2 rounded-md transition duration-200">Login</button>
+    <span class="block text-center mt-3">Don't have an account ?<a class="text-bold text-blue-800"
+        href="./registration2.html"> Sign up</a></span>
+  </div>
+
+</body>
+
+</html>

@@ -1,0 +1,725 @@
+<!DOCTYPE html>
+<html lang="en" x-cloak>
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Home page</title>
+    <!-- Google font -->
+    <link href="https://fonts.googleapis.com/css2?family=Geist:wght@100..900&display=swap" rel="stylesheet">
+    <!-- tailwind css -->
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <!-- boxicon cdn -->
+    <link href='https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css' rel='stylesheet'>
+    <!-- bootstrap icon cdn -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css">
+    <!-- alpino js -->
+    <script defer src="https://cdn.jsdelivr.net/npm/@alpinejs/persist@3.x.x/dist/cdn.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.14.8/dist/cdn.min.js"></script>
+
+</head>
+
+<body x-data="{
+        loggedIn: $persist(null),
+        currentUser: $persist(null),
+        users: $persist([]),
+        pageTab: 1,
+        activeTab: 1,
+        secondPageactiveTab: 1,
+        init(){
+            if(!this.loggedIn || !this.currentUser){
+                window.location.href = 'login.html';
+            }
+        },
+        logOut(){
+            this.loggedIn = false;
+            window.location.href = './login.html'
+        },
+        deposit: '',
+        withdraw: '',
+        errors: '',
+        depositAmount(){
+            this.errors = '';
+            const amount = parseFloat(this.deposit);
+            if(isNaN(amount) || amount < 0){
+                this.errors = 'Invalid amount';
+                return;
+            }
+            this.currentUser.balance += amount;
+            this.currentUser.transactions.unshift({
+                id: crypto.randomUUID(),
+                type: 'Credit',
+                dType: 'Deposit',
+                amount: '+ ' + ' &#8377; ' + amount,
+                date: new Date().toLocaleDateString('sv-SE'),
+                time: String(new Date().getHours()).padStart(2, '0') + ':' + String(new Date().getMinutes()).padStart(2, '0'),
+                description: ['Online Transfer', 'Salary Credit', 'UPI Payment Received', 'Cash Deposit', 'Refund from Merchant', 'Check Deposit', 'Interest Credit', 'Cashback from Purchase'][Math.floor(Math.random() * 8)]
+            })
+            this.users = this.users.map( (u) => u.userName === this.currentUser.userName ? this.currentUser : u) 
+            this.deposit = ''
+        },
+        withdrawAmount(){
+            this.errors = '';
+            const amount = parseFloat(this.withdraw);
+            if(isNaN(amount) || amount < 0){
+                this.errors = 'Invalid amount';
+                return;
+            }
+            this.currentUser.balance -= amount;
+            this.currentUser.transactions.unshift({
+                id: crypto.randomUUID(),
+                type: 'Debit',
+                dType: 'Withdraw',
+                amount: '- ' + ' &#8377; ' + amount,
+                date: new Date().toLocaleDateString('sv-SE'),
+                time: String(new Date().getHours()).padStart(2, '0') + ':' + String(new Date().getMinutes()).padStart(2, '0'),
+                description: ['Online Bill Payment', 'UPI Payment', 'Debit Card Purchase', 'Bank Charges', 'Loan EMI Payment', 'ATM Cash Withdrawal', 'Online Subscription Renewal', 'Insurance Premium Payment', 'Bank Transfer'][Math.floor(Math.random() * 9)]
+            })
+            this.users = this.users.map( (u) => u.userName === this.currentUser.userName ? this.currentUser : u) 
+            this.withdraw = ''
+        }
+    }" class="font-[Geist] bg-[#141F18] text-white">
+
+    <header class="px-6 py-1 w-full bg-[#141F18] flex justify-between items-center border-b border-[#3C5D49]"
+        x-data="{ open: false, openSetting: false, openHelp: false, openDisplay: false, openFeedback: false}">
+
+        <div class="flex items-center gap-2">
+            <h1 class="text-2xl font-medium text-white">Hello, <span x-text="currentUser.fullName"></span></h1>
+        </div>
+
+        <div class="relative">
+            <button @click="open = ! open" class="cursor-pointer relative">
+                <img :src="currentUser.profilePhoto" alt="" class="h-[50px] w-[50px] object-cover rounded-full">
+                <i
+                    class='bx bx-chevron-down absolute z-1 right-0 bottom-0 text-[#B8BBBF] bg-[#2a4133] rounded-full text-sm outline-2 outline-[#252728]'></i>
+            </button>
+
+            <div x-show="open" @click.outside="open = false"
+                class="absolute right-0 mx-5 bg-[#162720] border border-[#3C5D49] rounded-xl shadow-lg py-2 px-3 z-10 transition-all duration-200 w-[280px]">
+                <ul>
+                    <li class="mb-2">
+                        <div class="shadow-md p-2 rounded-lg bg-[#0F1712]">
+                            <div @click="pageTab = 1; activeTab = 1"
+                                class="flex border-b border-[#3C5D49] gap-5 justify-center items-center py-2">
+                                <img :src="currentUser.profilePhoto" alt=""
+                                    class="h-[40px] w-[40px] object-cover rounded-full">
+                                <a href="./index.html#profile-section" class="text-xl font-medium text-white"
+                                    x-text="currentUser.fullName"></a>
+                            </div>
+                            <a href="./login.html"
+                                class="block py-2 bg-[#3C5D49] hover:bg-[#4e7a60] text-center text-white rounded-lg mt-2 transition active:scale-95">
+                                <i class="bi bi-box-arrow-in-right mr-1"></i> Log in / Sign up
+                            </a>
+                        </div>
+                    </li>
+                    <li role="button"
+                        class="group cursor-pointer rounded p-2 hover:bg-[#2f4238] text-white text-[16px] font-medium flex items-center gap-2 transition"
+                        @click="pageTab = 2; secondPageactiveTab = 1">
+                        <span
+                            class="h-[30px] w-[30px] flex items-center justify-center bg-[#2a4133] rounded-full group-hover:bg-[#0F1712]">
+                            <i class='bx bxs-cog text-[20px]'></i>
+                        </span> Settings & Privacy
+                    </li>
+                    <li role="button"
+                        class="group cursor-pointer rounded p-2 hover:bg-[#2f4238] text-white text-[16px] font-medium flex items-center gap-2 transition"
+                        @click="pageTab = 2; secondPageactiveTab = 2">
+                        <span
+                            class="h-[30px] w-[30px] flex items-center justify-center bg-[#2a4133] rounded-full group-hover:bg-[#0F1712]">
+                            <i class="bi bi-question-circle-fill"></i>
+                        </span> Help & Support
+                    </li>
+                    <li role="button"
+                        class="group cursor-pointer rounded p-2 hover:bg-[#2f4238] text-white text-[16px] font-medium flex items-center gap-2 transition"
+                        @click="openDisplay = ! openDisplay; if(openDisplay === true){open = false}">
+                        <span
+                            class="h-[30px] w-[30px] flex items-center justify-center bg-[#2a4133] rounded-full group-hover:bg-[#0F1712]">
+                            <i class="bi bi-moon-fill"></i>
+                        </span> Display & accessibility
+                    </li>
+                    <li role="button"
+                        class="group cursor-pointer rounded p-2 hover:bg-[#2f4238] text-white text-[16px] font-medium flex items-center gap-2 transition"
+                        @click="openFeedback = ! openFeedback; if(openFeedback === true){open = false}">
+                        <span
+                            class="h-[30px] w-[30px] flex items-center justify-center bg-[#2a4133] rounded-full group-hover:bg-[#0F1712]">
+                            <i class="bi bi-chat-left-heart-fill"></i>
+                        </span> Give feedback
+                    </li>
+                    <li role="button"
+                        class="group cursor-pointer rounded p-2 hover:bg-[#2f4238] text-white text-[16px] font-medium flex items-center gap-2 transition"
+                        @click="logOut()">
+                        <span
+                            class="h-[30px] w-[30px] flex items-center justify-center bg-[#2a4133] rounded-full group-hover:bg-[#0F1712]">
+                            <i class="bi bi-box-arrow-in-left"></i>
+                        </span> Log out
+                    </li>
+                </ul>
+            </div>
+
+
+            <div x-show="openDisplay" @click.outside="openDisplay = false"
+                class="bg-[#18231c] absolute right-0 mx-5 w-[280px] border border-[#3C5D49] rounded shadow-lg py-2 px-3 z-10">
+                <span class="text-xl font-medium text-white"><i role="button" @click="openDisplay = false; open = true"
+                        class="bi bi-arrow-left mr-2 cursor-pointer"></i> Display & accessibility</span>
+            </div>
+            <div x-show="openFeedback" @click.outside="openFeedback = false"
+                class="bg-[#18231c] absolute right-0 mx-5 w-[280px] border border-[#3C5D49] rounded shadow-lg py-2 px-3 z-10">
+                <span class="text-xl font-medium text-white"><i role="button" @click="openFeedback = false; open = true"
+                        class="bi bi-arrow-left mr-2 cursor-pointer"></i> Give feedback</span>
+            </div>
+        </div>
+
+
+    </header>
+    
+    <div x-show="pageTab === 1">
+        <div class="flex">
+            <div class="sticky top-0 layout-content-container flex flex-col w-80 h-fit justify-between p-4 gap-4">
+                <h1 class="text-white text-xl font-medium leading-normal">First National Bank</h1>
+                <div role="button" @click="activeTab = 1" :class="activeTab === 1 ? 'bg-[#2a4133]' : 'bg-transparent'"
+                    class="cursor-pointer flex items-center gap-3 px-3 py-2 rounded-xl hover:bg-[#2a4133]">
+                    <div class="text-white" data-icon="House" data-size="24px" data-weight="fill">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24px" height="24px" fill="currentColor"
+                            viewBox="0 0 256 256">
+                            <path
+                                d="M224,115.55V208a16,16,0,0,1-16,16H168a16,16,0,0,1-16-16V168a8,8,0,0,0-8-8H112a8,8,0,0,0-8,8v40a16,16,0,0,1-16,16H48a16,16,0,0,1-16-16V115.55a16,16,0,0,1,5.17-11.78l80-75.48.11-.11a16,16,0,0,1,21.53,0,1.14,1.14,0,0,0,.11.11l80,75.48A16,16,0,0,1,224,115.55Z">
+                            </path>
+                        </svg>
+                    </div>
+                    <p class="text-white text-sm font-medium leading-normal">Dashboard</p>
+                </div>
+                <div role="button" @click="activeTab = 2" :class="activeTab === 2 ? 'bg-[#2a4133]' : 'bg-transparent'"
+                    class="cursor-pointer flex items-center gap-3 px-3 py-2 rounded-xl hover:bg-[#2a4133]">
+                    <div class="text-white" data-icon="ListBullets" data-size="24px" data-weight="regular">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24px" height="24px" fill="currentColor"
+                            viewBox="0 0 256 256">
+                            <path
+                                d="M80,64a8,8,0,0,1,8-8H216a8,8,0,0,1,0,16H88A8,8,0,0,1,80,64Zm136,56H88a8,8,0,0,0,0,16H216a8,8,0,0,0,0-16Zm0,64H88a8,8,0,0,0,0,16H216a8,8,0,0,0,0-16ZM44,52A12,12,0,1,0,56,64,12,12,0,0,0,44,52Zm0,64a12,12,0,1,0,12,12A12,12,0,0,0,44,116Zm0,64a12,12,0,1,0,12,12A12,12,0,0,0,44,180Z">
+                            </path>
+                        </svg>
+                    </div>
+                    <p class="text-white text-sm font-medium leading-normal">Transactions</p>
+                </div>
+                <div role="button" @click="activeTab = 3" :class="activeTab === 3 ? 'bg-[#2a4133]' : 'bg-transparent'"
+                    class="cursor-pointer flex items-center gap-3 px-3 py-2 rounded-xl hover:bg-[#2a4133]">
+                    <div class="text-white" data-icon="User" data-size="24px" data-weight="regular">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24px" height="24px" fill="currentColor"
+                            viewBox="0 0 256 256">
+                            <path
+                                d="M230.92,212c-15.23-26.33-38.7-45.21-66.09-54.16a72,72,0,1,0-73.66,0C63.78,166.78,40.31,185.66,25.08,212a8,8,0,1,0,13.85,8c18.84-32.56,52.14-52,89.07-52s70.23,19.44,89.07,52a8,8,0,1,0,13.85-8ZM72,96a56,56,0,1,1,56,56A56.06,56.06,0,0,1,72,96Z">
+                            </path>
+                        </svg>
+                    </div>
+                    <p class="text-white text-sm font-medium leading-normal">Profile</p>
+                </div>
+                <div role="button" @click="activeTab = 4" :class="activeTab === 4 ? 'bg-[#2a4133]' : 'bg-transparent'"
+                    class="cursor-pointer flex items-center gap-3 px-3 py-2 rounded-xl hover:bg-[#2a4133]">
+                    <div class="text-white" data-icon="User" data-size="24px" data-weight="regular">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24px" height="24px" fill="currentColor"
+                            viewBox="0 0 24 24">
+                            <path
+                                d="M20 4H4a2 2 0 0 0-2 2v2h20V6a2 2 0 0 0-2-2zm2 6H2v8a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-8zM4 16h4v2H4v-2z">
+                            </path>
+                        </svg>
+                    </div>
+                    <p class="text-white text-sm font-medium leading-normal">Deposit & Withdraw</p>
+                </div>
+            </div>
+            <div class="w-full">
+                <div x-show="activeTab === 1">
+                    <div id="dashboard-section" class="p-8">
+                        <h1 class="text-3xl font-bold">Dashboard</h1>
+                        <h2 class="text-xl text-white font-medium my-6">Account overview</h2>
+                        <div class="flex gap-4 items-center">
+                            <img :src="currentUser.profilePhoto" alt=""
+                                class="h-[150px] w-[150px] object-cover object-center rounded-full ">
+                            <div class="">
+                                <h3 class="text-lg text-white font-bold" x-text="currentUser.fullName"></h3>
+                                <a :href="'mailto:' + currentUser.email" class="block text-sm text-[#9bbfa9]"
+                                    x-text="currentUser.email"></a>
+                                <a :href="'tel:+91' + currentUser.phoneNumber" class="text-sm text-[#9bbfa9]">+91-<span
+                                        x-text="currentUser.phoneNumber"></span></a>
+                            </div>
+                        </div>
+                        <div class="rounded-lg bg-[#1E2F24] mt-6 p-6 text-white">
+                            <h3 class="text-sm mb-2">Account Balance</h3>
+                            <p class="text-2xl font-bold">&#8377; <span x-text="currentUser.balance"></span></p>
+                        </div>
+                        <div>
+                            <h3 class="text-xl font-semibold my-4 text-white">Recent Transactions</h3>
+                            <div class="flex overflow-hidden rounded-xl border border-[#3c5d49] bg-[#141f18]">
+                                <table class="">
+                                    <thead class="">
+                                        <tr class="bg-[#1E2F24] text-white">
+                                            <th class="w-[400px] px-4 py-3 text-left text-sm font-medium">Date</th>
+                                            <th class="w-[400px] px-4 py-3 text-left text-sm font-medium">Type</th>
+                                            <th class="w-[400px] px-4 py-3 text-left text-sm font-medium">Amount</th>
+                                            <th class="w-[400px] px-4 py-3 text-left text-sm font-medium">Description
+                                            </th>
+                                        </tr>
+                                    </thead>
+                                    <tbody class="text-[#9bbfa9]">
+                                        <template x-for="transaction in currentUser.transactions.slice(0, 5)" :key="transaction.id">
+                                            <tr class="border-t border-t-[#3C5D49]">
+                                                <td class="h-[70px] w-[400px] px-4 py-3 text-left text-sm font-medium" 
+                                                x-text="transaction.date">
+                                                    </td>
+                                                <td class="h-[70px] w-[400px] px-4 py-3 text-left text-sm font-medium"
+                                                x-text="transaction.dType">
+                                                    </td>
+                                                <td class="h-[70px] w-[400px] px-4 py-3 text-left text-sm font-medium"
+                                                x-text="transaction.amount">+
+                                                   </td>
+                                                <td class="h-[70px] w-[400px] px-4 py-3 text-left text-sm font-medium"
+                                                x-text="transaction.description">
+                                                    </td>
+                                            </tr>
+                                        </template>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div x-show="activeTab === 2">
+                    <div id="transaction-section" class="p-8">
+                        <h1 class="text-3xl font-bold mb-5">Transaction History</h1>
+                        <div class="relative">
+                            <input type="search" placeholder="Search transactions"
+                                class="w-full pl-10 pr-4 py-3 bg-[#1E2F24] rounded-xl text-white mb-6 focus:outline-none focus:ring focus:ring-[#3C5D49]" />
+                            <div
+                                class="absolute left-3 top-[25px] -translate-y-1/2 text-[#8F9792] text-lg pointer-events-none">
+                                <i class="bi bi-search"></i>
+                            </div>
+                        </div>
+
+                        <div x-data="{ filters: false, selected: '', quickRange: ''}" class="w-full space-y-4">
+                            <button @click="filters = !filters"
+                                class="px-5 py-3 rounded-full text-white text-sm bg-[#1E2F24] cursor-pointer">
+                                Show Filters
+                            </button>
+
+                            <div x-show="filters" class="space-y-6 bg-[#0f1712] p-4 rounded-md">
+                                <div>
+                                    <h3 class="font-semibold mb-2">Filters</h3>
+                                    <div class="flex gap-2">
+                                        <button @click="selected === 'credits' ? selected = '' : selected = 'credits'"
+                                            :class="selected === 'credits' ? 'bg-green-700' : 'bg-[#1f2b22]'"
+                                            class="px-4 py-1 rounded-full text-white cursor-pointer text-sm">
+                                            Credits
+                                        </button>
+                                        <button @click="selected === 'debits' ? selected = '' : selected = 'debits'"
+                                            :class="selected === 'debits' ? 'bg-green-700' : 'bg-[#1f2b22]'"
+                                            class="px-4 py-1 rounded-full text-white cursor-pointer text-sm">
+                                            Debits
+                                        </button>
+                                    </div>
+                                </div>
+                                <div x-show="selected">
+                                    <h3 class="font-semibold mb-2">Quick Filters</h3>
+                                    <div class="flex gap-2">
+                                        <button @click="quickRange='3m'"
+                                            :class="quickRange === '3m'? 'bg-green-700' : 'bg-[#1f2b22]'"
+                                            class="px-4 py-1 rounded-full text-white cursor-pointer text-sm">Last 3
+                                            Months</button>
+                                        <button @click="quickRange='6m'"
+                                            :class="quickRange === '6m'? 'bg-green-700' : 'bg-[#1f2b22]'"
+                                            class="px-4 py-1 rounded-full text-white cursor-pointer text-sm">Last 6
+                                            Months</button>
+                                        <button @click="quickRange='1y'"
+                                            :class="quickRange === '1y'? 'bg-green-700' : 'bg-[#1f2b22]'"
+                                            class="px-4 py-1 rounded-full text-white cursor-pointer text-sm">Last 1
+                                            Year</button>
+                                        <button @click="quickRange='all'"
+                                            :class="quickRange === 'all'? 'bg-green-700' : 'bg-[#1f2b22]'"
+                                            class="px-4 py-1 rounded-full text-white cursor-pointer text-sm">All</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div>
+                            <h3 class="text-xl font-semibold my-4 text-white">Transactions</h3>
+                            <div class="flex overflow-hidden rounded-xl border border-[#3c5d49] bg-[#141f18]">
+                                <table class="">
+                                    <thead class="">
+                                        <tr class="bg-[#1E2F24] text-white">
+                                            <th class="w-[400px] px-4 py-3 text-left text-sm font-medium">Date</th>
+                                            <th class="w-[400px] px-4 py-3 text-left text-sm font-medium">Time</th>
+                                            <th class="w-[400px] px-4 py-3 text-left text-sm font-medium">Amount</th>
+                                            <th class="w-[400px] px-4 py-3 text-left text-sm font-medium">Description
+                                            </th>
+                                            <th class="w-[400px] px-4 py-3 text-center text-sm font-medium">Type
+                                            </th>
+                                        </tr>
+                                    </thead>
+                                    <tbody class="text-[#9bbfa9]">
+                                        <template x-for="transaction in currentUser.transactions" :key="transaction.id">
+                                            <tr class="border-t border-t-[#3C5D49]">
+                                                <td class="h-[70px] w-[400px] px-4 py-3 text-left text-sm font-medium"
+                                                x-text="transaction.date">
+                                                    </td>
+                                                <td class="h-[70px] w-[400px] px-4 py-3 text-left text-sm font-medium"
+                                                x-text="transaction.time">
+                                                    14:30</td>
+                                                <td class="h-[70px] w-[400px] px-4 py-3 text-left text-sm font-medium"
+                                                x-text="transaction.amount">
+                                                     </td>
+                                                <td class="h-[70px] w-[400px] px-4 py-3 text-left text-sm font-medium"
+                                                x-text="transaction.description">
+                                                    </td>
+                                                <td class="flex items-center justify-center h-[70px] mx-4 my-3">
+                                                    <div x-text="transaction.type"
+                                                        class="flex items-center justify-center text-sm font-medium bg-[#1E2F24] w-full p-2 rounded-full mx-5">
+                                                        </div>
+                                                </td>
+                                            </tr>
+                                        </template>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div x-show="activeTab === 3">
+                    <div id="profile-section" class="p-8">
+                        <h1 class="text-3xl font-bold">Profile</h1>
+                        <div class="text-center my-6">
+                            <img :src="currentUser.profilePhoto" alt=""
+                                class="inline-block h-[150px] w-[150px] object-cover rounded-full">
+                            <h2 class="text-xl font-semibold" x-text="currentUser.fullName"></h2>
+                            <p class="text-[#96c5a8]">Account Number: <span x-text="currentUser.accountNumber"></span>
+                            </p>
+                        </div>
+                        <div x-data="{open: true}" class="p-4 bank-details space-y-5">
+                            <h3 role="button" @click="open = ! open"
+                                class="inline-block cursor-pointer text-xl font-semibold">
+                                Bank Details
+                                <i x-show="!open" class="bi bi-chevron-compact-down"></i>
+                                <i x-show="open" class="bi bi-chevron-compact-up"></i>
+                            </h3>
+                            <div x-show="open" class="w-full grid grid-cols-[20%_1fr] gap-x-6">
+                                <div class="col-span-2 grid grid-cols-subgrid border-t border-t-[#366347] py-5">
+                                    <p class="text-[#96c5a8] text-sm font-normal leading-normal">Bank Name</p>
+                                    <p class="text-white text-sm font-normal leading-normal">First National Bank</p>
+                                </div>
+                                <div class="col-span-2 grid grid-cols-subgrid border-t border-t-[#366347] py-5">
+                                    <p class="text-[#96c5a8] text-sm font-normal leading-normal">Branch</p>
+                                    <p class="text-white text-sm font-normal leading-normal">Main Street Branch</p>
+                                </div>
+                                <div class="col-span-2 grid grid-cols-subgrid border-t border-t-[#366347] py-5">
+                                    <p class="text-[#96c5a8] text-sm font-normal leading-normal">IFSC Code</p>
+                                    <p class="text-white text-sm font-normal leading-normal">FNBU0001234</p>
+                                </div>
+                                <div class="col-span-2 grid grid-cols-subgrid border-t border-t-[#366347] py-5">
+                                    <p class="text-[#96c5a8] text-sm font-normal leading-normal">Address</p>
+                                    <p class="text-white text-sm font-normal leading-normal">123 Oak Avenue, Anytown,
+                                        USA
+                                    </p>
+                                </div>
+                                <div class="col-span-2 grid grid-cols-subgrid border-t border-t-[#366347] py-5">
+                                    <p class="text-[#96c5a8] text-sm font-normal leading-normal">Email</p>
+                                    <p class="text-white text-sm font-normal leading-normal">info@firstnational.com</p>
+                                </div>
+                                <div class="col-span-2 grid grid-cols-subgrid border-t border-t-[#366347] py-5">
+                                    <p class="text-[#96c5a8] text-sm font-normal leading-normal">Phone Number</p>
+                                    <p class="text-white text-sm font-normal leading-normal">+1-555-123-4567</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div x-data="{open: true}" class="p-4 bank-details space-y-5">
+                            <h3 role="button" @click="open = ! open"
+                                class="inline-block cursor-pointer text-xl font-semibold">
+                                Customer Details
+                                <i x-show="!open" class="bi bi-chevron-compact-down"></i>
+                                <i x-show="open" class="bi bi-chevron-compact-up"></i>
+                            </h3>
+                            <div x-show="open" class="w-full grid grid-cols-[20%_1fr] gap-x-6">
+                                <div class="col-span-2 grid grid-cols-subgrid border-t border-t-[#366347] py-5">
+                                    <p class="text-[#96c5a8] text-sm font-normal leading-normal">Customer Name</p>
+                                    <p class="text-white text-sm font-normal leading-normal">Mr. <span
+                                            x-text="currentUser.fullName"></span></p>
+                                </div>
+                                <div class="col-span-2 grid grid-cols-subgrid border-t border-t-[#366347] py-5">
+                                    <p class="text-[#96c5a8] text-sm font-normal leading-normal">Care-of (c/o)</p>
+                                    <p class="text-white text-sm font-normal leading-normal">Mr. <span
+                                            x-text="currentUser.careOfName"></span></p>
+                                </div>
+                                <div class="col-span-2 grid grid-cols-subgrid border-t border-t-[#366347] py-5">
+                                    <p class="text-[#96c5a8] text-sm font-normal leading-normal">Date of Birth (DOB)</p>
+                                    <p class="text-white text-sm font-normal leading-normal"
+                                        x-text="currentUser.dateOfBirth"></p>
+                                </div>
+                                <div class="col-span-2 grid grid-cols-subgrid border-t border-t-[#366347] py-5">
+                                    <p class="text-[#96c5a8] text-sm font-normal leading-normal">Account Opening Date
+                                    </p>
+                                    <p class="text-white text-sm font-normal leading-normal"
+                                        x-text="currentUser.openDate"></p>
+                                </div>
+                                <div class="col-span-2 grid grid-cols-subgrid border-t border-t-[#366347] py-5">
+                                    <p class="text-[#96c5a8] text-sm font-normal leading-normal">Account Type</p>
+                                    <p class="text-white text-sm font-normal leading-normal"
+                                        x-text="currentUser.accountType"></p>
+                                </div>
+                                <div class="col-span-2 grid grid-cols-subgrid border-t border-t-[#366347] py-5">
+                                    <p class="text-[#96c5a8] text-sm font-normal leading-normal">Address</p>
+                                    <p class="text-white text-sm font-normal leading-normal capitalize"
+                                        x-text="currentUser.address"></p>
+                                </div>
+                                <div class="col-span-2 grid grid-cols-subgrid border-t border-t-[#366347] py-5">
+                                    <p class="text-[#96c5a8] text-sm font-normal leading-normal">Email</p>
+                                    <p class="text-white text-sm font-normal leading-normal" x-text="currentUser.email">
+                                    </p>
+                                </div>
+                                <div class="col-span-2 grid grid-cols-subgrid border-t border-t-[#366347] py-5">
+                                    <p class="text-[#96c5a8] text-sm font-normal leading-normal">Phone Number</p>
+                                    <p class="text-white text-sm font-normal leading-normal">+91-<span
+                                            x-text="currentUser.phoneNumber"></span></p>
+                                </div>
+                                <div class="col-span-2 grid grid-cols-subgrid border-t border-t-[#366347] py-5">
+                                    <p class="text-[#96c5a8] text-sm font-normal leading-normal">PAN</p>
+                                    <p class="text-white text-sm font-normal leading-normal"
+                                        x-text="currentUser.panNumber.toUpperCase()"></p>
+                                </div>
+                                <div class="col-span-2 grid grid-cols-subgrid border-t border-t-[#366347] py-5">
+                                    <p class="text-[#96c5a8] text-sm font-normal leading-normal">CIF Number</p>
+                                    <p class="text-white text-sm font-normal leading-normal"
+                                        x-text="currentUser.cifNumber"></p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div x-show="activeTab === 4">
+                    <div x-data="{tab: 'deposit'}" id="action-section" class="p-8 max-w-md">
+                        <h2 class="text-3xl font-bold mb-5">Deposit & Withdraw</h2>
+
+                        <div class="flex border-b border-[#3C5D49] mb-3">
+                            <button @click="tab = 'deposit'"
+                                :class="tab === 'deposit' ? 'text-white border-b-2 border-green-500' : 'text-[#96c5a] border-b-2 border-transparent'"
+                                class="px-6 py-3 cursor-pointer font-semibold">Deposit</button>
+                            <button @click="tab = 'withdraw'"
+                                :class="tab === 'deposit' ? 'text-[#96c5a] border-b-2 border-transparent' : 'text-white border-b-2 border-green-500'"
+                                class="px-6 py-3 cursor-pointer font-semibold">Withdraw</button>
+                        </div>
+
+                        <div x-show="tab === 'deposit'" class="flex gap-3 justify-between px-2">
+                            <input x-model="deposit" type="number" placeholder="&#8377; Amount"
+                                class="flex-1 p-2 rounded-md bg-zinc-800 text-white focus:outline-none focus:ring focus:ring-[#3C5D49]">
+                            <button @click="depositAmount()"
+                                class="bg-[#3C5D49] text-white px-4 py-2 rounded-md cursor-pointer hover:bg-green-500 transition active:scale-98">Deposit</button>
+                        </div>
+                        <div x-show="tab === 'withdraw'" class="flex gap-3 justify-between px-2">
+                            <input x-model="withdraw" type="number" placeholder="&#8377; Amount"
+                                class="flex-1 p-2 rounded-md bg-zinc-800 text-white focus:outline-none focus:ring focus:ring-[#3C5D49]">
+                            <button @click="withdrawAmount()"
+                                class="bg-[#3C5D49] text-white px-4 py-2 rounded-md cursor-pointer hover:bg-green-500 transition active:scale-98">Withdraw</button>
+                        </div>
+
+                        <div x-text="errors" class="mt-2"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div x-show="pageTab === 2" x-data="{showPassword: false}">
+        <div class="flex">
+            <div class="sticky top-0 layout-content-container flex flex-col w-80 h-fit justify-between p-4 gap-4">
+                <div class="flex gap-3">
+                    <button @click="pageTab = 1"
+                        class="inline-block h-[30px] w-[30px] flex items-center justify-center rounded-full cursor-pointer hover:bg-[#2A4133]"><i
+                            class="bi bi-arrow-left"></i></button>
+                    <h1 class="text-white text-xl font-medium leading-normal">First National Bank</h1>
+                </div>
+                <div role="button" @click="secondPageactiveTab = 1"
+                    :class="secondPageactiveTab === 1 ? 'bg-[#2a4133]' : 'bg-transparent'"
+                    class="cursor-pointer flex items-center gap-3 px-3 py-2 rounded-xl hover:bg-[#2a4133]">
+                    <i class='bx bxs-cog text-[24px]'></i>
+                    <p class="text-white text-sm font-medium leading-normal">Settings & Privacy</p>
+                </div>
+                <div role="button" @click="secondPageactiveTab = 2"
+                    :class="secondPageactiveTab === 2 ? 'bg-[#2a4133]' : 'bg-transparent'"
+                    class="cursor-pointer flex items-center gap-3 px-3 py-2 rounded-xl hover:bg-[#2a4133]">
+                    <div class="text-white" data-icon="ListBullets" data-size="24px" data-weight="regular">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24px" height="24px" fill="currentColor"
+                            viewBox="0 0 256 256">
+                            <path
+                                d="M80,64a8,8,0,0,1,8-8H216a8,8,0,0,1,0,16H88A8,8,0,0,1,80,64Zm136,56H88a8,8,0,0,0,0,16H216a8,8,0,0,0,0-16Zm0,64H88a8,8,0,0,0,0,16H216a8,8,0,0,0,0-16ZM44,52A12,12,0,1,0,56,64,12,12,0,0,0,44,52Zm0,64a12,12,0,1,0,12,12A12,12,0,0,0,44,116Zm0,64a12,12,0,1,0,12,12A12,12,0,0,0,44,180Z">
+                            </path>
+                        </svg>
+                    </div>
+                    <p class="text-white text-sm font-medium leading-normal">Transactions</p>
+                </div>
+            </div>
+            <div class="w-full">
+                <div x-show="secondPageactiveTab === 1">
+                    <div id="security&privacy" class="p-8">
+                        <h1 class="text-3xl font-bold mb-6">Security & Privacy</h1>
+                        <div class="flex items-center gap-4 px-4 min-h-[72px] py-2 justify-between">
+                            <div class="flex flex-col justify-center">
+                                <p class="text-white text-base font-medium leading-normal line-clamp-1">Password</p>
+                                <p class="text-[#9eb7a8] text-sm font-normal leading-normal line-clamp-2">Change the
+                                    password you use to sign in to First Nation Bank.</p>
+                            </div>
+                            <div class="shrink-0">
+                                <button @click="showPassword = true"
+                                    class="flex min-w-[84px] max-w-[480px] cursor-pointer items-center justify-center overflow-hidden rounded-full h-8 px-4 bg-[#29382f] text-white text-sm font-medium leading-normal w-fit">
+                                    Change
+                                </button>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-4 px-4 min-h-[72px] py-2 justify-between"
+                            x-data="{ on: false }">
+                            <div class="flex flex-col justify-center">
+                                <p class="text-white text-base font-medium leading-normal line-clamp-1">Two-step
+                                    verification</p>
+                                <p class="text-[#9eb7a8] text-sm font-normal leading-normal line-clamp-2">Require a code
+                                    from your phone or another device to sign in.</p>
+                            </div>
+                            <div @click="on = !on"
+                                class="flex min-w-[84px] max-w-[480px] bg-[#29382F] h-8 flex items-center rounded-full p-1 cursor-pointer transition-colors duration-300">
+                                <div :class="on ? 'translate-x-14 bg-[#3C5D49]' : 'translate-x-0 bg-[#0F1712]'"
+                                    class=" w-5 h-5 rounded-full shadow-md transform transition-transform duration-300">
+                                </div>
+                            </div>
+                        </div>
+                        <h3 class="text-white text-lg font-bold leading-tight tracking-[-0.015em] px-4 pb-2 pt-4">
+                            Privacy
+                        </h3>
+                        <div class="flex items-center gap-4 px-4 min-h-[72px] py-2 justify-between">
+                            <div class="flex flex-col justify-center">
+                                <p class="text-white text-base font-medium leading-normal line-clamp-1">Privacy Policy
+                                </p>
+                                <p class="text-[#9eb7a8] text-sm font-normal leading-normal line-clamp-2">Review our
+                                    privacy
+                                    policy to understand how we protect your data.</p>
+                            </div>
+                            <div class="shrink-0">
+                                <button
+                                    class="flex min-w-[84px] max-w-[480px] cursor-pointer items-center justify-center overflow-hidden rounded-full h-8 px-4 bg-[#29382f] text-white text-sm font-medium leading-normal w-fit">
+                                    <span class="truncate">View</span>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-4 px-4 min-h-[72px] py-2 justify-between">
+                            <div class="flex flex-col justify-center">
+                                <p class="text-white text-base font-medium leading-normal line-clamp-1">Communication
+                                    Preferences</p>
+                                <p class="text-[#9eb7a8] text-sm font-normal leading-normal line-clamp-2">Manage your
+                                    communication preferences for emails and notifications.</p>
+                            </div>
+                            <div class="shrink-0">
+                                <button
+                                    class="flex min-w-[84px] max-w-[480px] cursor-pointer items-center justify-center overflow-hidden rounded-full h-8 px-4 bg-[#29382f] text-white text-sm font-medium leading-normal w-fit">
+                                    <span class="truncate">Manage</span>
+                                </button>
+                            </div>
+                        </div>
+                        <h3 class="text-white text-lg font-bold leading-tight tracking-[-0.015em] px-4 pb-2 pt-4">Recent
+                            Activity</h3>
+                        <div class="px-4 py-3 @container">
+                            <div class="flex overflow-hidden rounded-xl border border-[#3d5245]">
+                                <table class="flex-1">
+                                    <thead>
+                                        <tr class="bg-[#1E2F24]">
+                                            <th
+                                                class="table-d046531b-08de-4661-9854-667e21aa2349-column-120 px-4 py-3 text-left text-white w-[400px] text-sm font-medium leading-normal">
+                                                Date</th>
+                                            <th
+                                                class="table-d046531b-08de-4661-9854-667e21aa2349-column-240 px-4 py-3 text-left text-white w-[400px] text-sm font-medium leading-normal">
+                                                Activity</th>
+                                            <th
+                                                class="table-d046531b-08de-4661-9854-667e21aa2349-column-360 px-4 py-3 text-left text-white w-[400px] text-sm font-medium leading-normal">
+                                                Device</th>
+                                            <th
+                                                class="table-d046531b-08de-4661-9854-667e21aa2349-column-480 px-4 py-3 text-left text-white w-[400px] text-sm font-medium leading-normal">
+                                                Location</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr class="border-t border-t-[#3d5245]">
+                                            <td
+                                                class="table-d046531b-08de-4661-9854-667e21aa2349-column-120 h-[72px] px-4 py-2 w-[400px] text-[#9eb7a8] text-sm font-normal leading-normal">
+                                                2024-03-15 10:30 AM
+                                            </td>
+                                            <td
+                                                class="table-d046531b-08de-4661-9854-667e21aa2349-column-240 h-[72px] px-4 py-2 w-[400px] text-[#9eb7a8] text-sm font-normal leading-normal">
+                                                Successful Login
+                                            </td>
+                                            <td
+                                                class="table-d046531b-08de-4661-9854-667e21aa2349-column-360 h-[72px] px-4 py-2 w-[400px] text-[#9eb7a8] text-sm font-normal leading-normal">
+                                                Mobile App
+                                            </td>
+                                            <td
+                                                class="table-d046531b-08de-4661-9854-667e21aa2349-column-480 h-[72px] px-4 py-2 w-[400px] text-[#9eb7a8] text-sm font-normal leading-normal">
+                                                New York, NY
+                                            </td>
+                                        </tr>
+                                        <tr class="border-t border-t-[#3d5245]">
+                                            <td
+                                                class="table-d046531b-08de-4661-9854-667e21aa2349-column-120 h-[72px] px-4 py-2 w-[400px] text-[#9eb7a8] text-sm font-normal leading-normal">
+                                                2024-03-14 05:45 PM
+                                            </td>
+                                            <td
+                                                class="table-d046531b-08de-4661-9854-667e21aa2349-column-240 h-[72px] px-4 py-2 w-[400px] text-[#9eb7a8] text-sm font-normal leading-normal">
+                                                Password Change
+                                            </td>
+                                            <td
+                                                class="table-d046531b-08de-4661-9854-667e21aa2349-column-360 h-[72px] px-4 py-2 w-[400px] text-[#9eb7a8] text-sm font-normal leading-normal">
+                                                Web Browser
+                                            </td>
+                                            <td
+                                                class="table-d046531b-08de-4661-9854-667e21aa2349-column-480 h-[72px] px-4 py-2 w-[400px] text-[#9eb7a8] text-sm font-normal leading-normal">
+                                                New York, NY
+                                            </td>
+                                        </tr>
+                                        <tr class="border-t border-t-[#3d5245]">
+                                            <td
+                                                class="table-d046531b-08de-4661-9854-667e21aa2349-column-120 h-[72px] px-4 py-2 w-[400px] text-[#9eb7a8] text-sm font-normal leading-normal">
+                                                2024-03-10 02:15 PM
+                                            </td>
+                                            <td
+                                                class="table-d046531b-08de-4661-9854-667e21aa2349-column-240 h-[72px] px-4 py-2 w-[400px] text-[#9eb7a8] text-sm font-normal leading-normal">
+                                                Account Update
+                                            </td>
+                                            <td
+                                                class="table-d046531b-08de-4661-9854-667e21aa2349-column-360 h-[72px] px-4 py-2 w-[400px] text-[#9eb7a8] text-sm font-normal leading-normal">
+                                                Mobile App
+                                            </td>
+                                            <td
+                                                class="table-d046531b-08de-4661-9854-667e21aa2349-column-480 h-[72px] px-4 py-2 w-[400px] text-[#9eb7a8] text-sm font-normal leading-normal">
+                                                New York, NY
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div x-show="secondPageactiveTab === 2">
+                    help page
+                </div>
+            </div>
+        </div>
+        <div x-show="showPassword" class="fixed inset-0 flex items-center justify-center bg-black/60 p-4 ">
+            <div class="bg-[#182720] rounded-lg p-6 w-full max-w-md text-white" @click.outside="showPassword = false">
+                <div class="flex justify-between items-center">
+                    <h2 class="text-2xl font-semibold">Change Password</h2>
+                    <button @click="showPassword = false" class="text-xl text-gray-300 cursor-pointer">&times;</button>
+                </div>
+                <input type="password" placeholder="Current Password"
+                    class="w-full mt-4 p-3 rounded bg-[#0f1a14] border border-[#3C5D49]" />
+                <input type="password" placeholder="New Password"
+                    class="w-full mt-4 p-3 rounded bg-[#0f1a14] border border-[#3C5D49]" />
+                <input type="password" placeholder="Confirm New Password"
+                    class="w-full mt-4 p-3 rounded bg-[#0f1a14] border border-[#3C5D49]" />
+                <button class="mt-4 bg-[#4CAF50] hover:bg-[#3e8e41] text-white px-4 py-2 rounded">Update
+                    Password</button>
+            </div>
+        </div>
+    </div>
+
+</body>
+
+</html>

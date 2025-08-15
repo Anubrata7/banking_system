@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Bank Registration</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Geist:wght@100..900&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com?plugins=forms,typography"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/@alpinejs/persist@3.x.x/dist/cdn.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.14.8/dist/cdn.min.js"></script>
+</head>
+
+<body class="bg-[#0F1712] text-white font-[Geist] p-8">
+
+    <div x-data="{
+        fullName: '',
+        careOfName: '',
+        dateOfBirth: '',
+        phoneNumber: '',
+        username: '',
+        email: '',
+        profilePhoto: '',
+        address: '',
+        accountType: '',
+        panNumber: '',
+        password: '',
+        confirmPassword: '',
+        error: '',
+        success: '',
+        users: $persist([]),
+
+        handlePhoto(event) {
+            const file = event.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    this.profilePhoto = e.target.result;
+                };
+                reader.readAsDataURL(file);
+            }
+        },
+
+        reverseNumber(num) {
+            return String(num).split('').reverse().join('');
+        },
+
+        register() {
+            this.error = '';
+            this.success = '';
+
+            if (!this.fullName || !this.careOfName || !this.username || !this.email || !this.profilePhoto || !this.address || !this.accountType || !this.panNumber || !this.password || !this.confirmPassword) {
+                this.error = 'All Fields are Required!';
+                return;
+            }
+
+            const userExists = this.users.some(u => u.username === this.username);
+            if (userExists) {
+                this.error = 'Username already exists!';
+                return;
+            }
+
+            const panExits = this.users.some(p => p.panNumber === this.panNumber);
+            if (panExits){
+                this.error = 'Pan number is already registered';
+                return;
+            }
+
+            if (this.password.length < 6) {
+                this.error = 'Please enter at least a 6-digit password';
+                return;
+            }
+
+            if (!/[@#$%*]/.test(this.password)) {
+                this.error = 'Please add any special character for a strong password (e.g., @, #, %, $, *)';
+                return;
+            }
+
+            if (!/\d/.test(this.password)) {
+                this.error = 'Please add numbers for strong password';
+                return;
+            }
+
+            if (this.password === this.password.toLowerCase()) {
+                this.error = 'Please add at least one capital letter for a strong password';
+                return;
+            }
+
+            if (this.password !== this.confirmPassword) {
+                this.error = 'Password and Confirm Password are not matched';
+                return;
+            }
+
+            if (this.phoneNumber.length !== 10) {
+                this.error = 'Please enter a valid phone number';
+                return;
+            }
+
+            const now = new Date();
+            const yy = String(now.getFullYear()).slice(2);
+            const mm = String(now.getMonth() + 1).padStart(2, '0');
+            const dd = String(now.getDate()).padStart(2, '0');
+            const hh = String(now.getHours()).padStart(2, '0');
+            const min = String(now.getMinutes()).padStart(2, '0');
+            const ss = String(now.getSeconds()).padStart(2, '0');
+            const ms = String(now.getMilliseconds()).padStart(3, '0');
+
+            const highResTime = performance.now(); 
+            const micro = String(Math.floor((highResTime % 1) * 1000)).padStart(3, '0');
+
+            const random = Math.floor(Math.random() * 100).toString().padStart(2, '0');
+
+            const cif = `${yy}${mm}${dd}${hh}${min}${ss}${ms}${micro}${random}`;
+            const acc = this.reverseNumber(cif);
+
+            this.users.push({
+                customerId: crypto.randomUUID(),
+                fullName: this.fullName,
+                careOfName: this.careOfName,
+                dateOfBirth: this.dateOfBirth,
+                phoneNumber: this.phoneNumber,
+                username: this.username,
+                email: this.email,
+                profilePhoto: this.profilePhoto,
+                address: this.address,
+                accountType: this.accountType,
+                panNumber: this.panNumber,
+                password: this.password,
+                confirmPassword: this.confirmPassword,
+                balance: 12500,
+                accountNumber: acc,
+                cifNumber: cif,
+                transactions: [],
+                openDate: new Date().toLocaleDateString('sv-SE')
+            });
+
+            this.success = 'Registration Successful. You are being redirected to login...';
+            setTimeout(() => window.location.href = './login.html', 2000);
+        }
+    }" class="min-h-screen flex items-center justify-center px-4">
+        <div class="w-full max-w-3xl bg-[#162720] rounded-xl shadow-xl p-8">
+            <h2 class="text-3xl font-bold text-center mb-8">Customer Registration</h2>
+
+            <form class="space-y-6 mb-4" @submit.prevent="">
+
+                <!-- Personal Details -->
+                <div>
+                    <h3 class="text-xl font-semibold mb-4">Personal Details</h3>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-md  mb-1">Full Name</label>
+                            <input x-model="fullName" type="text" placeholder="Eg. Anubrata Deb"
+                                class="w-full rounded-md placeholder-[#9bbfa9] p-2 px-4 bg-zinc-800 text-white focus:outline-none focus:ring-1 focus:ring-[#3C5D49] focus:border-none" />
+                        </div>
+                        <div>
+                            <label class="block text-md  mb-1">C/O</label>
+                            <input x-model="careOfName" type="text" placeholder="Father's or Husband's Name"
+                                class="w-full rounded-md placeholder-[#9bbfa9] p-2 px-4 bg-zinc-800 text-white focus:outline-none focus:ring-1 focus:ring-[#3C5D49] focus:border-none" />
+                        </div>
+                        <div>
+                            <label class="block text-md  mb-1">Date of Birth</label>
+                            <input x-model="dateOfBirth" type="date"
+                                class="w-full rounded-md p-2 px-4 bg-zinc-800 text-white focus:outline-none focus:ring-1 focus:ring-[#3C5D49] focus:border-none" />
+                        </div>
+                        <div>
+                            <label class="block text-md  mb-1">Phone Number</label>
+                            <input x-model="phoneNumber" type="tel" placeholder="+91 9876543210"
+                                class="w-full rounded-md placeholder-[#9bbfa9] p-2 px-4 bg-zinc-800 text-white focus:outline-none focus:ring-1 focus:ring-[#3C5D49] focus:border-none" />
+                        </div>
+                        <div>
+                            <label class="block text-md  mb-1">Username</label>
+                            <input x-model="username" type="text" placeholder="username"
+                                class="w-full rounded-md placeholder-[#9bbfa9] p-2 px-4 bg-zinc-800 text-white focus:outline-none focus:ring-1 focus:ring-[#3C5D49] focus:border-none" />
+                        </div>
+                        <div>
+                            <label class="block text-md  mb-1">Email</label>
+                            <input x-model="email" type="email" placeholder="example@gmail.com"
+                                class="w-full rounded-md placeholder-[#9bbfa9] p-2 px-4 bg-zinc-800 text-white focus:outline-none focus:ring-1 focus:ring-[#3C5D49] focus:border-none" />
+                        </div>
+                        <div>
+                            <label class="block text-md  mb-1">Upload Photo</label>
+                            <input @change="handlePhoto" type="file" accept=".jpg,.jpng,.png"
+                                class="w-full text-md  text-white focus:outline-none focus:ring-0 focus:border-none file:cursor-pointer file:mr-4 file:py-2 file:px-4 file:rounded-md file:border-0 file:bg-green-600 file:text-white hover:file:bg-green-700" />
+                        </div>
+                        <div class="md:col-span-2">
+                            <label class="block text-md  mb-1">Address</label>
+                            <textarea x-model="address" type="text" placeholder="123 Main Street, West Bengal, India"
+                                class="w-full h-[70px] resize-none rounded-md placeholder-[#9bbfa9] p-2 px-4 bg-zinc-800 text-white focus:outline-none focus:ring-1 focus:ring-[#3C5D49] focus:border-none"></textarea>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Account Details -->
+                <div>
+                    <h3 class="text-xl font-semibold mb-4">Account Details</h3>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-md  mb-1">Account Type</label>
+                            <select x-model="accountType"
+                                class="w-full rounded-md p-2 px-4 bg-zinc-800 text-white focus:outline-none focus:ring-1 focus:ring-[#3C5D49] focus:border-none">
+                                <option value="" disabled selected hidden>Select Account Type</option>
+                                <option>Savings</option>
+                                <option>Current</option>
+                                <option>Fixed Deposit</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-md  mb-1">PAN Number</label>
+                            <input x-model="panNumber" type="text" placeholder="ABCDE1234F"
+                                class="w-full uppercase rounded-md placeholder-[#9bbfa9] p-2 px-4 bg-zinc-800 text-white focus:outline-none focus:ring-1 focus:ring-[#3C5D49] focus:border-none" />
+                        </div>
+                        <div>
+                            <label class="block text-md  mb-1">Password</label>
+                            <input x-model="password" type="password" placeholder="••••••••"
+                                class="w-full rounded-md placeholder-[#9bbfa9] p-2 px-4 bg-zinc-800 text-white focus:outline-none focus:ring-1 focus:ring-[#3C5D49] focus:border-none" />
+                        </div>
+                        <div>
+                            <label class="block text-md  mb-1">Confirm Password</label>
+                            <input x-model="confirmPassword" type="password" placeholder="••••••••"
+                                class="w-full rounded-md placeholder-[#9bbfa9] p-2 px-4 bg-zinc-800 text-white focus:outline-none focus:ring-1 focus:ring-[#3C5D49] focus:border-none"
+                                onblur="this.type='password'" onfocus="this.type='text'" />
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Submit -->
+                <div class="text-center">
+                    <button @click="register" type="submit"
+                        class="cursor-pointer bg-green-600 hover:bg-green-700 text-white font-semibold px-6 py-2 rounded-md transition duration-200">
+                        Register Account
+                    </button>
+                </div>
+            </form>
+
+            <div class="error" x-text="error"></div>
+            <div class="success" x-text="success"></div>
+
+            <span class="block text-center mt-3">Already have an account ?<a class="text-bold text-blue-800"
+                    href="./login.html"> Sign in</a></span>
+        </div>
+    </div>
+
+</body>
+
+</html>
